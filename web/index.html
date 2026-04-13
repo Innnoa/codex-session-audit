@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Codex Live Token Monitor</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="app-shell">
+      <aside class="session-pane panel">
+        <div class="pane-head">
+          <p class="eyebrow">会话选择</p>
+          <h1>Codex Live Token Monitor</h1>
+          <p class="pane-copy">
+            选择一个会话后，右侧会持续刷新 token 指标与告警状态。
+          </p>
+        </div>
+
+        <div class="toolbar-stack">
+          <label class="field">
+            <span>筛选会话</span>
+            <input id="session-search" type="search" placeholder="标题 / cwd / 会话 ID">
+          </label>
+
+          <div class="toolbar-inline">
+            <button id="refresh-button" type="button">立即刷新</button>
+            <label class="toggle">
+              <input id="auto-refresh" type="checkbox" checked>
+              <span>自动刷新</span>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>详情刷新频率</span>
+            <select id="detail-interval">
+              <option value="1000">1 秒</option>
+              <option value="2000" selected>2 秒</option>
+              <option value="5000">5 秒</option>
+              <option value="10000">10 秒</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="pane-meta" id="list-meta">
+          正在读取本地会话列表...
+        </div>
+
+        <div class="session-list" id="session-list"></div>
+        <div class="session-pagination" id="session-pagination"></div>
+      </aside>
+
+      <main class="dashboard">
+        <section class="hero panel">
+          <div class="hero-copy">
+            <p class="eyebrow">实时详情</p>
+            <h2 id="selected-title">等待选择会话</h2>
+            <p class="hero-subtitle" id="selected-subtitle">
+              左侧会话列表加载完成后会自动选中最新会话。
+            </p>
+          </div>
+
+          <div class="hero-status">
+            <div class="status-pill" id="status-pill">准备中</div>
+            <div class="hero-facts">
+              <div>
+                <span class="fact-label">采样时间</span>
+                <strong id="sampled-at">n/a</strong>
+              </div>
+              <div>
+                <span class="fact-label">最近 token 事件</span>
+                <strong id="token-event-at">n/a</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="chart-panel panel">
+          <div class="chart-head">
+            <div>
+              <p class="eyebrow">趋势</p>
+              <h3>Token 折线图</h3>
+              <p class="chart-copy">
+                展示当前会话最近采样点的累计 token 趋势。纵轴会按当前窗口自适应，便于观察变化。
+              </p>
+            </div>
+            <div class="chart-legend" id="chart-legend"></div>
+          </div>
+
+          <div class="chart-frame">
+            <svg id="token-chart" viewBox="0 0 960 280" preserveAspectRatio="none" aria-label="Token 趋势图"></svg>
+            <div class="chart-empty" id="chart-empty">等待采样数据...</div>
+          </div>
+        </section>
+
+        <section class="metrics-layout">
+          <div class="metric-section panel">
+            <div class="section-head">
+              <p class="eyebrow">累计统计</p>
+              <h3>累计 Token</h3>
+            </div>
+            <div class="metric-grid" id="totals-grid"></div>
+          </div>
+
+          <div class="metric-section panel">
+            <div class="section-head">
+              <p class="eyebrow">最近一次请求</p>
+              <h3>最近一次请求</h3>
+            </div>
+            <div class="metric-grid" id="last-grid"></div>
+          </div>
+        </section>
+
+        <section class="bottom-layout">
+          <div class="panel ratio-panel">
+            <div class="section-head">
+              <p class="eyebrow">比例</p>
+              <h3>关键比例</h3>
+            </div>
+
+            <div class="ratio-block">
+              <div class="ratio-line">
+                <span>缓存输入 / 总输入</span>
+                <strong id="cache-ratio-label">n/a</strong>
+              </div>
+              <div class="meter">
+                <span id="cache-ratio-bar"></span>
+              </div>
+            </div>
+
+            <div class="ratio-block">
+              <div class="ratio-line">
+                <span>最近一次请求输入 / 上下文窗口</span>
+                <strong id="window-ratio-label">n/a</strong>
+              </div>
+              <div class="meter cool">
+                <span id="window-ratio-bar"></span>
+              </div>
+            </div>
+
+            <div class="facts-grid" id="detail-facts"></div>
+          </div>
+
+          <div class="panel alerts-panel">
+            <div class="section-head">
+              <p class="eyebrow">止损信号</p>
+              <h3>告警与建议</h3>
+            </div>
+            <div class="alerts-list" id="alerts-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
